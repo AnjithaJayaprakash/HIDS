@@ -1,0 +1,66 @@
+# =============================================================================
+# Complete Requirements for HIDS Project
+# Generated from analysis of all Python files in the workspace
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# CORE RUNTIME DEPENDENCIES (Required for ids_runtime, web_admin, user_app)
+# -----------------------------------------------------------------------------
+
+# Data processing
+numpy>=1.21.0
+pandas>=1.3.0
+
+# Machine Learning - Models
+tensorflow>=2.10.0
+lightgbm>=3.3.0
+
+# Machine Learning - Preprocessing
+scikit-learn>=1.0.0
+category-encoders>=2.5.0
+joblib>=1.1.0
+
+# Web Framework
+Flask>=2.0.0
+Flask-Cors>=3.0.0
+
+# HTTP Client
+requests>=2.25.0
+
+# Database (Supabase/PostgreSQL)
+psycopg2-binary>=2.9.0
+python-dotenv>=1.0.0
+
+# Packet Capture (requires Npcap on Windows)
+scapy>=2.4.5
+
+# -----------------------------------------------------------------------------
+# OPTIONAL RUNTIME DEPENDENCIES (graceful fallback if not installed)
+# -----------------------------------------------------------------------------
+
+# System metrics (CPU, memory monitoring)
+psutil>=5.8.0
+
+# Explainability (SHAP values for attack explanations)
+shap>=0.40.0
+
+# -----------------------------------------------------------------------------
+# TRAINING/NOTEBOOK DEPENDENCIES (only needed for model training)
+# -----------------------------------------------------------------------------
+
+# Visualization
+matplotlib>=3.4.0
+seaborn>=0.11.0
+
+# Statistical functions
+scipy>=1.7.0
+
+# Fuzzy string matching (for feature schema alignment)
+python-Levenshtein>=0.12.0
+
+# -----------------------------------------------------------------------------
+# NOTES:
+# - On Windows, install Npcap (https://npcap.com/) for scapy packet capture
+# - TensorFlow may require specific CUDA versions for GPU support
+# - Run with admin privileges for packet sniffing functionality
+# -----------------------------------------------------------------------------

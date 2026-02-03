@@ -1,0 +1,7 @@
+{
+  "reconstruction_error": 1.26,
+  "p95": 1.23,
+  "p99": 1.26,
+  "p995": 1.26,
+  "description": "Production thresholds - Original values calibrated on training data (33/129 features populated)"
+}

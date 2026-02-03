@@ -1,0 +1,18 @@
+# Placeholder feature order
+# Replace with actual feature names from your training data
+total_fwd_packets
+total_bwd_packets
+total_length_fwd_packets
+total_length_bwd_packets
+fwd_packet_length_max
+fwd_packet_length_min
+fwd_packet_length_mean
+fwd_packet_length_std
+flow_duration
+flow_iat_mean
+flow_iat_std
+flow_iat_max
+flow_iat_min
+src_port
+dst_port
+protocol

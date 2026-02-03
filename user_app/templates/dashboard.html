@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Client IDS Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Client IDS Dashboard</div>
+    <nav class="nav">
+      <a href="/">Live</a>
+      <a href="/history">History</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <div class="card">
+        <div class="card-title">Packets/sec</div>
+        <div class="big" id="pps">—</div>
+        <div class="muted" id="pps-meta">captured: —</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Traffic State</div>
+        <div class="big" id="traffic">—</div>
+        <div class="muted" id="band">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Involved Target</div>
+        <div class="big" id="target">—</div>
+        <div class="muted" id="attack">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Anomaly Score (last 2 min)</div>
+      <svg id="spark" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+      <div class="muted">Using `ae_last_reconstruction_error` from metrics history.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Recent Packets</div>
+      <div class="muted" id="packets-status">Loading…</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Time</th><th>Src</th><th>Dst</th><th>Proto</th><th>Size</th>
+          </tr>
+        </thead>
+        <tbody id="packets-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Recommended Actions (latest)</div>
+      <ul id="actions" class="actions"></ul>
+      <div class="muted" id="actions-status">Actions appear when an event is recorded.</div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

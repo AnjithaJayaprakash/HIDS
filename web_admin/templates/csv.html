@@ -1,0 +1,248 @@
+{% extends "base_modern.html" %}
+
+{% block title %}CSV Analysis - HIDS Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1"><i class="fas fa-file-csv me-2"></i>CSV Analysis</h1>
+        <p class="text-muted mb-0">Offline network traffic analysis</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-upload"></i> Upload Network Traffic CSV</h5>
+            </div>
+            <div class="card-body">
+                <form id="csv-upload-form" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="csv-file" class="form-label">Select CSV File</label>
+                        <input class="form-control form-control-lg" type="file" id="csv-file" 
+                               name="csv_file" accept=".csv" required>
+                        <small class="form-text text-muted">
+                            Upload a CSV file containing network traffic flows. 
+                            Expected columns: src_ip, dst_ip, src_port, dst_port, protocol, duration, packets, bytes
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="include-explanations" class="form-check">
+                            <input class="form-check-input" type="checkbox" id="include-explanations" 
+                                   name="include_explanations" checked>
+                            <span class="form-check-label">Include SHAP explanations for detections</span>
+                        </label>
+                        <small class="form-text text-muted">
+                            Generate feature importance explanations (slower, more detailed).
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="export-format" class="form-label">Export Format</label>
+                        <select class="form-select" id="export-format" name="export_format">
+                            <option value="csv">CSV (spreadsheet compatible)</option>
+                            <option value="json">JSON (includes explanations)</option>
+                            <option value="html">HTML Report (interactive visualization)</option>
+                        </select>
+                    </div>
+
+                    <div class="progress mb-3" id="upload-progress" style="display: none;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-play"></i> Analyze CSV
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Analysis Results Section -->
+        <div id="results-section" style="display: none; margin-top: 2rem;">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-check-circle"></i> Analysis Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="stat-box">
+                                <small class="text-muted">Flows Analyzed</small>
+                                <h4 id="result-total-flows">0</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stat-box">
+                                <small class="text-muted">Anomalies Detected</small>
+                                <h4 class="text-danger" id="result-anomalies">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6>Detected Attacks</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Source</th>
+                                    <th>Destination</th>
+                                    <th>Protocol</th>
+                                    <th>Attack Type</th>
+                                    <th>Confidence</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-success" id="export-btn">
+                            <i class="fas fa-download"></i> Export Results
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="clear-results-btn">
+                            Clear Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-question-circle"></i> CSV Format</h5>
+            </div>
+            <div class="card-body small">
+                <p><strong>Example CSV structure:</strong></p>
+                <pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; font-size: 11px;">src_ip,dst_ip,src_port,dst_port,protocol,duration,packets,bytes
+192.168.1.100,10.0.0.5,54321,80,TCP,5.2,12,1024
+192.168.1.100,10.0.0.6,54322,443,TCP,2.1,8,512</pre>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Features</h5>
+            </div>
+            <div class="card-body small">
+                <ul>
+                    <li>Batch analysis of historical traffic</li>
+                    <li>Two-stage detection (AE + LGBM)</li>
+                    <li>SHAP-based explanations</li>
+                    <li>Export results in multiple formats</li>
+                    <li>Compare against real-time detection</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-terminal"></i> Quick Test</h5>
+            </div>
+            <div class="card-body small">
+                <p>Test with sample data:</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="generate-sample-btn">
+                    <i class="fas fa-magic"></i> Generate Sample CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// File upload form
+document.getElementById('csv-upload-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    const progressDiv = document.getElementById('upload-progress');
+    progressDiv.style.display = 'block';
+    
+    fetch('/api/csv/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        progressDiv.style.display = 'none';
+        
+        if (data.success) {
+            displayResults(data.results);
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(err => {
+        progressDiv.style.display = 'none';
+        alert('Error: ' + err);
+    });
+});
+
+function displayResults(results) {
+    const section = document.getElementById('results-section');
+    document.getElementById('result-total-flows').textContent = results.total_flows;
+    document.getElementById('result-anomalies').textContent = results.anomalies.length;
+    
+    const tbody = document.getElementById('results-tbody');
+    tbody.innerHTML = '';
+    
+    results.anomalies.forEach((anomaly, i) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${i + 1}</td>
+            <td><code>${anomaly.src_ip}:${anomaly.src_port}</code></td>
+            <td><code>${anomaly.dst_ip}:${anomaly.dst_port}</code></td>
+            <td>${anomaly.protocol}</td>
+            <td><span class="badge bg-danger">${anomaly.attack_type}</span></td>
+            <td><strong>${(anomaly.confidence * 100).toFixed(1)}%</strong></td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="viewDetail(${anomaly.id})">View</button></td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    section.style.display = 'block';
+}
+
+// Export button
+document.getElementById('export-btn').addEventListener('click', function() {
+    const format = document.getElementById('export-format').value;
+    window.location.href = `/api/csv/export?format=${format}`;
+});
+
+// Clear results
+document.getElementById('clear-results-btn').addEventListener('click', function() {
+    document.getElementById('results-section').style.display = 'none';
+    document.getElementById('csv-upload-form').reset();
+});
+
+// Generate sample CSV
+document.getElementById('generate-sample-btn').addEventListener('click', function() {
+    const csv = `src_ip,dst_ip,src_port,dst_port,protocol,duration,packets,bytes
+192.168.1.100,10.0.0.5,54321,80,TCP,5.2,12,1024
+192.168.1.100,10.0.0.6,54322,443,TCP,2.1,8,512
+192.168.1.101,8.8.8.8,12345,53,UDP,0.1,2,128
+192.168.1.102,172.16.0.1,65432,22,TCP,120.5,1000,65536`;
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample_traffic.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+});
+
+function viewDetail(id) {
+    // Placeholder for detail view
+    alert('Detail view for anomaly ' + id);
+}
+</script>
+{% endblock %}

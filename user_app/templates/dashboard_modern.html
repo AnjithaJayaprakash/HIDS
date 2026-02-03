@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Security Dashboard | HIDS</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Modern Client Theme -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-client.css') }}">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <span>Security Monitor</span>
+        </div>
+        
+        <nav class="nav">
+            <a href="/" class="active">
+                <i class="fas fa-chart-line me-1"></i> Live
+            </a>
+            <a href="/alerts">
+                <i class="fas fa-bell me-1"></i> Alerts
+            </a>
+            <a href="/history">
+                <i class="fas fa-history me-1"></i> History
+            </a>
+        </nav>
+        
+        <div class="user-menu">
+            <span class="live-indicator">Live</span>
+            <div class="user-avatar">
+                {{ session.get('username', 'U')[0].upper() if session.get('username') else 'U' }}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-shield-alt" style="color: var(--accent-primary); margin-right: 8px;"></i>
+                Security Overview
+            </h1>
+            <p class="page-subtitle">Real-time monitoring of your network security status</p>
+        </div>
+
+        <!-- Metrics Grid -->
+        <section class="grid">
+            <div class="metric-card">
+                <div class="metric-icon cyan">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <div class="card-title">Packets / Second</div>
+                <div class="big" id="pps">—</div>
+                <div class="muted" id="pps-meta">captured: —</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon green">
+                    <i class="fas fa-traffic-light"></i>
+                </div>
+                <div class="card-title">Traffic State</div>
+                <div class="big" id="traffic">—</div>
+                <div class="muted" id="band">—</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon orange">
+                    <i class="fas fa-crosshairs"></i>
+                </div>
+                <div class="card-title">Last Detection</div>
+                <div class="big" id="target">—</div>
+                <div class="muted" id="attack">—</div>
+            </div>
+        </section>
+
+        <!-- Anomaly Score Chart -->
+        <section class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-area"></i> Anomaly Score</h5>
+                <span class="badge badge-info">Last 2 min</span>
+            </div>
+            <svg id="spark" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+            <div class="muted" style="margin-top: 12px;">
+                <i class="fas fa-info-circle"></i> Based on autoencoder reconstruction error analysis
+            </div>
+        </section>
+
+        <!-- Recent Packets -->
+        <section class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-stream"></i> Recent Packets</h5>
+                <div class="muted" id="packets-status">Loading…</div>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Protocol</th>
+                        <th>Size</th>
+                    </tr>
+                </thead>
+                <tbody id="packets-body">
+                    <!-- Packets loaded via JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Recommended Actions -->
+        <section class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks"></i> Recommended Actions</h5>
+            </div>
+            <ul id="actions" class="actions">
+                <!-- Actions loaded dynamically -->
+            </ul>
+            <div class="muted" id="actions-status" style="padding: 12px 0;">
+                <i class="fas fa-info-circle"></i> Actions appear when security events are detected
+            </div>
+        </section>
+
+        <!-- System Status -->
+        <section class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <h5><i class="fas fa-server"></i> System Status</h5>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-success">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> Online
+                    </span>
+                    <span style="color: var(--text-secondary);">Detection Engine</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-success">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> Active
+                    </span>
+                    <span style="color: var(--text-secondary);">Network Capture</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge badge-info">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> Monitoring
+                    </span>
+                    <span style="color: var(--text-secondary);">Threat Analysis</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <small>HIDS Client Monitor v2.0 | Last updated: <span id="last-update">--:--:--</span></small>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Update timestamp
+        setInterval(function() {
+            const elem = document.getElementById('last-update');
+            if (elem) {
+                elem.textContent = new Date().toLocaleTimeString();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

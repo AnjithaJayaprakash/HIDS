@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HIDS Admin{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h2><i class="fas fa-shield-alt"></i> Security Overview</h2>
+        <hr>
+    </div>
+</div>
+
+{% if not agent_available %}
+<div class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-triangle"></i> <strong>Host Agent Unavailable</strong>
+    <p>Cannot connect to host agent at http://localhost:5001. Ensure the host agent is running.</p>
+    <pre><code>python ids_runtime/main.py --interface "Wi-Fi"</code></pre>
+</div>
+{% else %}
+
+{% set alerts_stats = (statistics or {}).get('alerts', {}) %}
+{% set pending = (alerts_stats or {}).get('pending_review', 0) %}
+
+<!-- System Status Bar (human-centered) -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div id="system-status-bar" class="card status-bar status-bar-monitoring">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="small text-muted">Overall system state</div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span id="system-state-badge" class="badge bg-info text-dark">Monitoring</span>
+                            <span class="text-muted small">Interface: <span id="interface-name">{{ status.interface }}</span></span>
+                        </div>
+                        <div id="system-status-text" class="mt-2">
+                            The system is actively monitoring network activity.
+                        </div>
+                        <div id="system-trend-text" class="small text-muted mt-1">
+                            Trend: stable
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        {% if pending %}
+                            <div class="small text-muted">Alerts awaiting review</div>
+                            <div class="h5 mb-0">{{ pending }}</div>
+                        {% endif %}
+                        <div class="small text-muted">Live connection count</div>
+                        <div class="h5 mb-0" id="flows-active">{{ status.flows_active }}</div>
+                    </div>
+                </div>
+                <div class="status-bar-hint small text-muted mt-3">
+                    "Unusual" means behavior different from normal activity. It is not a guaranteed attack.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card metric-card">
+            <div class="card-body">
+                <div class="small text-muted">Packets / sec</div>
+                <div class="h3 mb-0" id="packets-per-sec">—</div>
+                <div class="small text-muted mt-1">Captured packets update every few seconds.</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card">
+            <div class="card-body">
+                <div class="small text-muted">Traffic state</div>
+                <div class="h3 mb-0" id="traffic-state">—</div>
+                <div class="small text-muted mt-1" id="traffic-band">—</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card">
+            <div class="card-body">
+                <div class="small text-muted">Last confirmed alert</div>
+                <div class="h3 mb-0" id="last-attack">—</div>
+                <div class="small text-muted mt-1" id="last-attack-meta">—</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Needs Review (AE unusual, classifier benign) -->
+{% set reviews = review_flows or [] %}
+<div id="review-section" class="row mb-4 {% if not reviews %}d-none{% endif %}">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h5 class="mb-0"><i class="fas fa-search"></i> Needs Review</h5>
+                        <div class="small text-muted mt-1">
+                            Unusual behavior that doesn't match known attack patterns.
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">Items</div>
+                        <div class="h5 mb-0" id="review-count">{{ reviews|length }}</div>
+                    </div>
+                </div>
+                <div class="small text-muted mt-1">
+                    This section is optional and is hidden when empty.
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="review-items-container">
+                    {% if reviews %}
+                        <div class="small text-muted">Showing {{ reviews|length }} item(s).</div>
+                    {% else %}
+                        <div class="text-muted">No review items right now.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technical (optional): Current connections -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-network-wired"></i> Current Connections (Technical Details)</h5>
+                <div class="small text-muted mt-1">
+                    This view is optional. It helps you confirm whether unusual activity is tied to a familiar app or destination.
+                </div>
+            </div>
+            <div class="card-body">
+                {% set flows = active_flows or [] %}
+                {% if flows %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>From (your side)</th>
+                                    <th>To (website/service)</th>
+                                    <th>Service</th>
+                                    <th class="text-end">Packets</th>
+                                    <th class="text-end">Last seen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flows-table-body">
+                                {% for f in flows %}
+                                    {% set proto = f.get('protocol') %}
+                                    {% set dport = f.get('dst_port') %}
+                                    {% set packets = f.get('packets_count') %}
+                                    {% set domain = f.get('dst_domain') %}
+
+                                    {% set proto_name = 'TCP' if proto == 6 else ('UDP' if proto == 17 else ('ICMP' if proto == 1 else 'Other')) %}
+                                    {% if dport == 443 %}
+                                        {% set service = 'HTTPS (secure web)' %}
+                                    {% elif dport == 80 %}
+                                        {% set service = 'HTTP (web)' %}
+                                    {% elif dport == 53 %}
+                                        {% set service = 'DNS (name lookup)' %}
+                                    {% elif dport == 22 %}
+                                        {% set service = 'SSH (remote login)' %}
+                                    {% elif dport == 25 %}
+                                        {% set service = 'SMTP (email)' %}
+                                    {% else %}
+                                        {% set service = proto_name ~ ' port ' ~ (dport if dport is not none else '?') %}
+                                    {% endif %}
+
+                                    <tr>
+                                        <td class="text-nowrap">
+                                            {{ f.get('src_ip', '—') }}{% if f.get('src_port') is not none %}:{{ f.get('src_port') }}{% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="text-nowrap">
+                                                <strong>
+                                                    {% if domain %}
+                                                        {{ domain }}
+                                                    {% else %}
+                                                        {{ f.get('dst_ip', '—') }}
+                                                    {% endif %}
+                                                </strong>
+                                                {% if f.get('dst_port') is not none %}
+                                                    <span class="text-muted">:{{ f.get('dst_port') }}</span>
+                                                {% endif %}
+                                            </div>
+                                            {% if not domain and f.get('dst_ip') %}
+                                                <div class="small text-muted">Resolving domain name…</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-nowrap">{{ service }}</td>
+                                        <td class="text-end">{{ packets if packets is not none else '—' }}</td>
+                                        <td class="text-end">
+                                            {% if f.get('last_seen_seconds') is not none %}
+                                                {{ f.get('last_seen_seconds') }}s ago
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="small text-muted">
+                        Tip: refresh the page after a few seconds to see more domain names.
+                    </div>
+                {% else %}
+                    <div class="text-muted">No active flows available yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Packet Tracking -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-network-wired"></i> Recent Packets</h5>
+                <div class="small text-muted mt-1">
+                    Real-time view of individual network packets being captured by the system.
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Protocol</th>
+                                <th class="text-end">Size</th>
+                                <th class="text-end">Payload</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packets-table-body">
+                            <!-- Packets will be loaded here via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="packets-status" class="small text-muted">
+                    Loading packets...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts (assistant-style cards) -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Security Alerts</h5>
+                <div class="small text-muted mt-1">Alerts are shown only when behavior matches known attack patterns.</div>
+            </div>
+            <div class="card-body">
+                {% if recent_alerts %}
+                <div class="accordion" id="alertTimeline">
+                    {% for alert in recent_alerts %}
+                    {% set det = alert.get('detection', {}) %}
+                    {% set exp = alert.get('explanation', {}) %}
+                    {% set level = det.get('taxonomy_level', 'Confirmed Attack') %}
+                    {% set flow = alert.get('flow', {}) %}
+                    {% set dst = flow.get('dst_domain') or flow.get('dst_ip') or 'unknown destination' %}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading-{{ alert['id'] }}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ alert['id'] }}" aria-expanded="false" aria-controls="collapse-{{ alert['id'] }}">
+                                <div class="w-100 d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="badge {{ 'bg-danger' if level in ['Critical Attack','Confirmed Attack'] else 'bg-secondary' }}">{{ 'High' if level in ['Critical Attack','Confirmed Attack'] else 'Medium' }}</span>
+                                        <strong>Potential attack pattern detected</strong>
+                                        <span class="text-muted small">to {{ dst }}</span>
+                                    </div>
+                                    <div class="text-muted small text-end">
+                                        <div>{{ alert['timestamp'] }}</div>
+                                    </div>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapse-{{ alert['id'] }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ alert['id'] }}" data-bs-parent="#alertTimeline">
+                            <div class="accordion-body">
+                                <div class="alert alert-light" role="alert">
+                                    <strong>What happened:</strong>
+                                    The system observed activity that matches known attack patterns.
+                                    {% if dst %} It involved a connection to {{ dst }}.{% endif %}
+                                </div>
+
+                                <div class="mb-2"><strong>Why this was flagged:</strong></div>
+                                {% set topf = (exp or {}).get('top_features', []) %}
+                                {% if topf %}
+                                    <ul class="mb-3">
+                                        {% for f in topf[:3] %}
+                                            <li>{{ f.get('name', 'Unusual network behavior') }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <div class="text-muted mb-3">Explanation is being generated. Detection is complete and system operation is not affected.</div>
+                                {% endif %}
+
+                                <div class="mb-2"><strong>Suggested actions:</strong></div>
+                                <div class="d-flex gap-2 flex-wrap mb-3">
+                                    <button class="btn btn-sm btn-outline-success" type="button" data-action="mark-safe" data-alert-id="{{ alert['id'] }}">Mark as Safe</button>
+                                    <a href="/alerts/{{ alert['id'] }}" class="btn btn-sm btn-outline-primary">Investigate</a>
+                                    <a href="/alerts/{{ alert['id'] }}" class="btn btn-sm btn-outline-danger">Escalate</a>
+                                </div>
+
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#tech-{{ alert['id'] }}" aria-expanded="false">
+                                    View technical details
+                                </button>
+                                <div class="collapse mt-3" id="tech-{{ alert['id'] }}">
+                                    <div class="small text-muted">
+                                        Source: {{ flow.get('src_ip', '—') }}{% if flow.get('src_port') is not none %}:{{ flow.get('src_port') }}{% endif %}
+                                        → Destination: {{ flow.get('dst_ip', '—') }}{% if flow.get('dst_port') is not none %}:{{ flow.get('dst_port') }}{% endif %}
+                                        (Protocol: {{ flow.get('protocol', '—') }})
+                                    </div>
+                                    <div class="small text-muted mt-2">
+                                        Classifier label: {{ det.get('attack_type_raw', det.get('attack_type', 'Unknown')) }}
+                                    </div>
+                                    {% if topf %}
+                                        <div class="small text-muted mt-2">SHAP features (raw):</div>
+                                        <ul class="small text-muted mb-0">
+                                            {% for f in topf[:5] %}
+                                                <li>{{ f.get('name') }} (|SHAP|: {{ (f.get('shap_value', 0.0)|float)|round(4) }})</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-shield-alt fa-3x mb-3"></i>
+                    <p>No confirmed attacks detected recently.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

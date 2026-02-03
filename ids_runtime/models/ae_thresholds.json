@@ -1,0 +1,7 @@
+{
+  "reconstruction_error": 0.05,
+  "p95": 0.02,
+  "p99": 0.03,
+  "p995": 0.05,
+  "description": "Demo-sensitive thresholds - Very low values for reliable attack detection during demos. Original values: p95=1.23, p99=1.26, p995=1.26"
+}

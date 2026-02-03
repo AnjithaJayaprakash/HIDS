@@ -1,0 +1,581 @@
+{% extends "base_modern.html" %}
+
+{% block title %}Federated Learning Data - HIDS Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1"><i class="fas fa-brain me-2" style="color: #8b5cf6;"></i>Federated Learning Data</h1>
+        <p class="text-muted mb-0">Centralized collection of detection data from all clients worldwide</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button id="exportCsvBtn" class="btn btn-sm btn-primary">
+            <i class="fas fa-download me-1"></i>Export CSV
+        </button>
+        <button id="refreshBtn" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-sync-alt me-1"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Federated Learning Info Banner -->
+<div class="card mb-4" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(59, 130, 246, 0.15)); border: 1px solid rgba(139, 92, 246, 0.3);">
+    <div class="card-body py-3">
+        <div class="d-flex align-items-center">
+            <div class="me-3" style="font-size: 2rem;">🌐</div>
+            <div>
+                <strong style="color: #a78bfa;">Global Detection Data Collection</strong>
+                <p class="mb-0 mt-1" style="color: var(--text-secondary);">
+                    All attack detections from client HIDS agents are automatically synced to this central Supabase database. 
+                    Review and approve data samples to build a high-quality training dataset for model improvement.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-2">
+                    <i class="fas fa-database fa-2x" style="color: var(--accent-primary);"></i>
+                </div>
+                <h2 class="mb-0" id="statTotal">—</h2>
+                <small class="text-muted">Total Samples</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-2">
+                    <i class="fas fa-check-circle fa-2x" style="color: var(--success);"></i>
+                </div>
+                <h2 class="mb-0" id="statReviewed">—</h2>
+                <small class="text-muted">Approved for Training</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-2">
+                    <i class="fas fa-clock fa-2x" style="color: var(--warning);"></i>
+                </div>
+                <h2 class="mb-0" id="statPending">—</h2>
+                <small class="text-muted">Pending Review</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-2">
+                    <i class="fas fa-globe fa-2x" style="color: #8b5cf6;"></i>
+                </div>
+                <h2 class="mb-0" id="statSources">—</h2>
+                <small class="text-muted">Unique Clients</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attack Type Distribution -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-pie me-2"></i>Attack Type Distribution
+            </div>
+            <div class="card-body">
+                <div id="attackTypeChart">
+                    <div class="text-center text-muted py-4">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-shield-alt me-2"></i>Severity Distribution
+            </div>
+            <div class="card-body">
+                <div id="severityChart">
+                    <div class="text-center text-muted py-4">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Status</label>
+                <select id="filterStatus" class="form-select form-select-sm">
+                    <option value="">All Samples</option>
+                    <option value="false">Pending Review</option>
+                    <option value="true">Approved</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Attack Type</label>
+                <select id="filterAttackType" class="form-select form-select-sm">
+                    <option value="">All Types</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Limit</label>
+                <select id="filterLimit" class="form-select form-select-sm">
+                    <option value="50">50 samples</option>
+                    <option value="100" selected>100 samples</option>
+                    <option value="500">500 samples</option>
+                    <option value="1000">1000 samples</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-end">
+                <label class="form-label small text-muted mb-1">&nbsp;</label>
+                <div>
+                    <button id="approveAllBtn" class="btn btn-sm btn-success">
+                        <i class="fas fa-check-double me-1"></i>Approve All Visible
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-table me-2"></i>Collected Detection Samples (Supabase)</span>
+        <small class="text-muted" id="tableMeta">Loading...</small>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th>Timestamp</th>
+                        <th>Attack Type</th>
+                        <th>Severity</th>
+                        <th>Confidence</th>
+                        <th>Source</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                        <th style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                    <tr><td colspan="9" class="text-center text-muted py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                        <p class="mb-0">Loading data from Supabase...</p>
+                    </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Sample Detail Modal -->
+<div class="modal fade" id="sampleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="background: var(--bg-card); color: var(--text-primary);">
+            <div class="modal-header" style="border-color: var(--border-color);">
+                <h5 class="modal-title"><i class="fas fa-microscope me-2"></i>Sample Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="sampleModalBody">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer" style="border-color: var(--border-color);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="modalApproveBtn">
+                    <i class="fas fa-check me-1"></i>Approve for Training
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const API_BASE = '/api/supabase';
+    let currentSampleId = null;
+    let currentAlerts = [];
+    
+    // DOM Elements
+    const tableBody = document.getElementById('dataTableBody');
+    const tableMeta = document.getElementById('tableMeta');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const approveAllBtn = document.getElementById('approveAllBtn');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterAttackType = document.getElementById('filterAttackType');
+    const filterLimit = document.getElementById('filterLimit');
+    
+    // Format timestamp to IST
+    function fmtTime(ts) {
+        if (!ts) return '—';
+        try {
+            return new Date(ts).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+        } catch {
+            return ts;
+        }
+    }
+    
+    // Render status badge
+    function statusBadge(reviewed) {
+        if (reviewed) {
+            return '<span class="badge bg-success"><i class="fas fa-check me-1"></i>Approved</span>';
+        }
+        return '<span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending</span>';
+    }
+    
+    // Render severity badge
+    function severityBadge(severity) {
+        const s = String(severity || '').toLowerCase();
+        if (s.includes('critical')) return '<span class="badge bg-danger">Critical</span>';
+        if (s.includes('confirmed') || s.includes('high')) return '<span class="badge bg-danger">High</span>';
+        if (s.includes('medium') || s.includes('suspicious')) return '<span class="badge bg-warning text-dark">Medium</span>';
+        return '<span class="badge bg-secondary">' + (severity || 'Unknown') + '</span>';
+    }
+    
+    // Render confidence bar
+    function confidenceBar(conf) {
+        const pct = Math.round((conf || 0) * 100);
+        const color = pct >= 80 ? 'bg-danger' : pct >= 50 ? 'bg-warning' : 'bg-info';
+        return `
+            <div class="progress" style="height: 20px; min-width: 80px;">
+                <div class="progress-bar ${color}" style="width: ${pct}%;">${pct}%</div>
+            </div>
+        `;
+    }
+    
+    // Load stats from Supabase
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API_BASE}/stats`);
+            const data = await res.json();
+            
+            document.getElementById('statTotal').textContent = data.total_alerts || 0;
+            document.getElementById('statReviewed').textContent = data.reviewed || 0;
+            document.getElementById('statPending').textContent = data.pending || 0;
+            document.getElementById('statSources').textContent = data.unique_sources || 0;
+            
+            // Render attack type chart
+            renderAttackTypeChart(data.by_attack_type || {});
+            
+            // Render severity chart
+            renderSeverityChart(data.by_severity || {});
+            
+            // Populate attack type filter
+            const attackTypes = Object.keys(data.by_attack_type || {});
+            filterAttackType.innerHTML = '<option value="">All Types</option>';
+            attackTypes.forEach(t => {
+                filterAttackType.innerHTML += `<option value="${t}">${t}</option>`;
+            });
+            
+        } catch (err) {
+            console.error('Failed to load stats:', err);
+        }
+    }
+    
+    // Simple bar chart for attack types
+    function renderAttackTypeChart(data) {
+        const container = document.getElementById('attackTypeChart');
+        const entries = Object.entries(data).slice(0, 6);
+        
+        if (!entries.length) {
+            container.innerHTML = '<div class="text-center text-muted py-4">No data yet</div>';
+            return;
+        }
+        
+        const maxVal = Math.max(...entries.map(e => e[1]));
+        
+        let html = '<div class="chart-bars">';
+        entries.forEach(([type, count]) => {
+            const pct = (count / maxVal) * 100;
+            html += `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small">${type}</span>
+                        <span class="small text-muted">${count}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-danger" style="width: ${pct}%;"></div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    // Simple bar chart for severity
+    function renderSeverityChart(data) {
+        const container = document.getElementById('severityChart');
+        const entries = Object.entries(data);
+        
+        if (!entries.length) {
+            container.innerHTML = '<div class="text-center text-muted py-4">No data yet</div>';
+            return;
+        }
+        
+        const maxVal = Math.max(...entries.map(e => e[1]));
+        const colors = {
+            'Critical Attack': 'bg-danger',
+            'Confirmed Attack': 'bg-danger',
+            'High': 'bg-danger',
+            'Medium': 'bg-warning',
+            'Suspicious': 'bg-warning',
+            'Low': 'bg-info'
+        };
+        
+        let html = '<div class="chart-bars">';
+        entries.forEach(([sev, count]) => {
+            const pct = (count / maxVal) * 100;
+            const color = colors[sev] || 'bg-secondary';
+            html += `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small">${sev || 'Unknown'}</span>
+                        <span class="small text-muted">${count}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar ${color}" style="width: ${pct}%;"></div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    // Load data table from Supabase
+    async function loadData() {
+        tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-5"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+        
+        try {
+            const params = new URLSearchParams();
+            params.set('limit', filterLimit.value);
+            if (filterStatus.value) params.set('reviewed', filterStatus.value);
+            if (filterAttackType.value) params.set('attack_type', filterAttackType.value);
+            
+            const res = await fetch(`${API_BASE}/alerts?${params.toString()}`);
+            const data = await res.json();
+            
+            if (data.error) {
+                tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-5">${data.error}</td></tr>`;
+                return;
+            }
+            
+            currentAlerts = data.alerts || [];
+            tableMeta.textContent = `Showing ${currentAlerts.length} of ${data.total || currentAlerts.length} samples`;
+            
+            if (!currentAlerts.length) {
+                tableBody.innerHTML = `
+                    <tr><td colspan="9" class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3" style="opacity: 0.3;"></i>
+                        <p class="mb-0">No detection samples found in Supabase</p>
+                        <p class="small">Run attack simulations to collect training data</p>
+                    </td></tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = currentAlerts.map(a => `
+                <tr data-id="${a.id}">
+                    <td><code>#${a.id}</code></td>
+                    <td class="text-nowrap">${fmtTime(a.timestamp)}</td>
+                    <td><span class="badge bg-danger">${a.attack_type || 'Unknown'}</span></td>
+                    <td>${severityBadge(a.severity)}</td>
+                    <td>${confidenceBar(a.confidence)}</td>
+                    <td class="text-nowrap"><code>${a.source_ip || '—'}:${a.source_port || ''}</code></td>
+                    <td class="text-nowrap"><code>${a.dest_ip || '—'}:${a.dest_port || ''}</code></td>
+                    <td>${statusBadge(a.reviewed)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary btn-view" data-id="${a.id}" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${!a.reviewed ? `
+                                <button class="btn btn-success btn-approve" data-id="${a.id}" title="Approve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Attach event listeners
+            tableBody.querySelectorAll('.btn-view').forEach(btn => {
+                btn.addEventListener('click', () => viewSample(btn.dataset.id));
+            });
+            
+            tableBody.querySelectorAll('.btn-approve').forEach(btn => {
+                btn.addEventListener('click', () => approveSample(btn.dataset.id));
+            });
+            
+        } catch (err) {
+            tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-5">Error: ${err.message}</td></tr>`;
+        }
+    }
+    
+    // View sample details
+    function viewSample(id) {
+        currentSampleId = id;
+        const modalBody = document.getElementById('sampleModalBody');
+        
+        const sample = currentAlerts.find(a => a.id == id);
+        if (!sample) {
+            modalBody.innerHTML = '<div class="text-danger">Sample not found</div>';
+            return;
+        }
+        
+        const flowData = sample.flow_data || {};
+        const detection = flowData.detection || {};
+        const flow = flowData.flow || {};
+        const explanation = flowData.explanation || {};
+        
+        modalBody.innerHTML = `
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-3">Detection Info</h6>
+                    <table class="table table-sm">
+                        <tr><td class="text-muted">Attack Type</td><td><strong>${sample.attack_type || '—'}</strong></td></tr>
+                        <tr><td class="text-muted">Severity</td><td>${sample.severity || '—'}</td></tr>
+                        <tr><td class="text-muted">Confidence</td><td>${((sample.confidence || 0) * 100).toFixed(1)}%</td></tr>
+                        <tr><td class="text-muted">Timestamp</td><td>${fmtTime(sample.timestamp)}</td></tr>
+                        <tr><td class="text-muted">Status</td><td>${sample.reviewed ? '✅ Approved' : '⏳ Pending'}</td></tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted mb-3">Connection Info</h6>
+                    <table class="table table-sm">
+                        <tr><td class="text-muted">Source IP</td><td><code>${sample.source_ip || '—'}</code></td></tr>
+                        <tr><td class="text-muted">Source Port</td><td>${sample.source_port || '—'}</td></tr>
+                        <tr><td class="text-muted">Dest IP</td><td><code>${sample.dest_ip || '—'}</code></td></tr>
+                        <tr><td class="text-muted">Dest Port</td><td>${sample.dest_port || '—'}</td></tr>
+                        <tr><td class="text-muted">Protocol</td><td>${sample.protocol || '—'}</td></tr>
+                    </table>
+                </div>
+            </div>
+            ${explanation.top_features ? `
+                <div class="mt-4">
+                    <h6 class="text-muted mb-3">SHAP Explanation (Top Features)</h6>
+                    <div class="row g-2">
+                        ${(explanation.top_features || []).slice(0, 6).map(f => `
+                            <div class="col-md-4">
+                                <div class="p-2 rounded" style="background: rgba(255,255,255,0.05);">
+                                    <small class="text-muted">${f.name || 'Feature'}</small>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-arrow-${f.direction === 'positive' ? 'up text-danger' : 'down text-success'} me-2"></i>
+                                        <span>${(f.shap_value || 0).toFixed(4)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+            <div class="mt-4">
+                <h6 class="text-muted mb-3">Raw Data (JSON)</h6>
+                <pre style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; max-height: 200px; overflow: auto; font-size: 11px;">${JSON.stringify(sample, null, 2)}</pre>
+            </div>
+        `;
+        
+        // Update approve button visibility
+        document.getElementById('modalApproveBtn').style.display = sample.reviewed ? 'none' : 'inline-block';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('sampleModal'));
+        modal.show();
+    }
+    
+    // Approve single sample
+    async function approveSample(id) {
+        try {
+            const res = await fetch(`${API_BASE}/alerts/${id}/review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reviewed: true })
+            });
+            
+            if (res.ok) {
+                loadData();
+                loadStats();
+            } else {
+                const data = await res.json();
+                alert('Failed to approve sample: ' + (data.error || 'Unknown error'));
+            }
+        } catch (err) {
+            alert('Error: ' + err.message);
+        }
+    }
+    
+    // Approve all visible
+    async function approveAllVisible() {
+        const rows = tableBody.querySelectorAll('tr[data-id]');
+        const ids = Array.from(rows).map(r => r.dataset.id);
+        
+        if (!ids.length) {
+            alert('No samples to approve');
+            return;
+        }
+        
+        if (!confirm(`Approve ${ids.length} samples for training?`)) return;
+        
+        let successCount = 0;
+        for (const id of ids) {
+            try {
+                const res = await fetch(`${API_BASE}/alerts/${id}/review`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reviewed: true })
+                });
+                if (res.ok) successCount++;
+            } catch {}
+        }
+        
+        alert(`Approved ${successCount} of ${ids.length} samples`);
+        loadData();
+        loadStats();
+    }
+    
+    // Export CSV
+    function exportCsv() {
+        const reviewed = filterStatus.value === 'true' ? 'true' : 'false';
+        window.location.href = `${API_BASE}/export?format=csv&reviewed=${reviewed}`;
+    }
+    
+    // Event listeners
+    refreshBtn.addEventListener('click', () => { loadStats(); loadData(); });
+    exportCsvBtn.addEventListener('click', exportCsv);
+    approveAllBtn.addEventListener('click', approveAllVisible);
+    filterStatus.addEventListener('change', loadData);
+    filterAttackType.addEventListener('change', loadData);
+    filterLimit.addEventListener('change', loadData);
+    
+    document.getElementById('modalApproveBtn').addEventListener('click', () => {
+        if (currentSampleId) {
+            approveSample(currentSampleId);
+            bootstrap.Modal.getInstance(document.getElementById('sampleModal')).hide();
+        }
+    });
+    
+    // Initial load
+    loadStats();
+    loadData();
+})();
+</script>
+{% endblock %}

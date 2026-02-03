@@ -1,0 +1,927 @@
+{
+  "flow_duration_us": {
+    "description": "Total duration of the flow in microseconds",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow Duration"
+    ],
+    "match_confidences": {
+      "Flow Duration": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "protocol": {
+    "description": "Protocol type (TCP=6, UDP=17, etc.)",
+    "dtype": "categorical",
+    "action": "map_protocol",
+    "original_names": [
+      "Protocol"
+    ],
+    "match_confidences": {
+      "Protocol": 1.0
+    }
+  },
+  "src_port": {
+    "description": "Source port number",
+    "dtype": "port",
+    "action": "use_as_is",
+    "original_names": [],
+    "match_confidences": {}
+  },
+  "dst_port": {
+    "description": "Destination port number",
+    "dtype": "port",
+    "action": "use_as_is",
+    "original_names": [
+      "Dst Port",
+      "Destination Port"
+    ],
+    "match_confidences": {
+      "Dst Port": 1.0,
+      "Destination Port": 1.0
+    }
+  },
+  "fwd_packets": {
+    "description": "Total packets in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Tot Fwd Pkts",
+      "Total Fwd Packets"
+    ],
+    "match_confidences": {
+      "Tot Fwd Pkts": 1.0,
+      "Total Fwd Packets": 1.0
+    }
+  },
+  "bwd_packets": {
+    "description": "Total packets in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Tot Bwd Pkts",
+      "Total Backward Packets"
+    ],
+    "match_confidences": {
+      "Tot Bwd Pkts": 1.0,
+      "Total Backward Packets": 1.0
+    }
+  },
+  "total_packets": {
+    "description": "Total packets (fwd + bwd)",
+    "dtype": "numeric",
+    "action": "derive_sum",
+    "original_names": [],
+    "match_confidences": {},
+    "derive_from": [
+      "fwd_packets",
+      "bwd_packets"
+    ]
+  },
+  "fwd_bytes": {
+    "description": "Total bytes in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "TotLen Fwd Pkts",
+      "Total Length of Fwd Packets"
+    ],
+    "match_confidences": {
+      "TotLen Fwd Pkts": 1.0,
+      "Total Length of Fwd Packets": 1.0
+    }
+  },
+  "bwd_bytes": {
+    "description": "Total bytes in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Total Length of Bwd Packets",
+      "TotLen Bwd Pkts"
+    ],
+    "match_confidences": {
+      "Total Length of Bwd Packets": 1.0,
+      "TotLen Bwd Pkts": 1.0
+    }
+  },
+  "total_bytes": {
+    "description": "Total bytes (fwd + bwd)",
+    "dtype": "numeric",
+    "action": "derive_sum",
+    "original_names": [],
+    "match_confidences": {},
+    "derive_from": [
+      "fwd_bytes",
+      "bwd_bytes"
+    ]
+  },
+  "fwd_pkt_len_max": {
+    "description": "Max size of packet in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Pkt Len Max",
+      "Fwd Packet Length Max"
+    ],
+    "match_confidences": {
+      "Fwd Pkt Len Max": 1.0,
+      "Fwd Packet Length Max": 1.0
+    }
+  },
+  "fwd_pkt_len_min": {
+    "description": "Min size of packet in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Packet Length Min",
+      "Fwd Pkt Len Min"
+    ],
+    "match_confidences": {
+      "Fwd Packet Length Min": 1.0,
+      "Fwd Pkt Len Min": 1.0
+    }
+  },
+  "fwd_pkt_len_mean": {
+    "description": "Mean size of packet in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Pkt Len Mean",
+      "Fwd Packet Length Mean"
+    ],
+    "match_confidences": {
+      "Fwd Pkt Len Mean": 1.0,
+      "Fwd Packet Length Mean": 1.0
+    }
+  },
+  "fwd_pkt_len_std": {
+    "description": "Std dev of packet size in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Pkt Len Std",
+      "Fwd Packet Length Std"
+    ],
+    "match_confidences": {
+      "Fwd Pkt Len Std": 1.0,
+      "Fwd Packet Length Std": 1.0
+    }
+  },
+  "bwd_pkt_len_max": {
+    "description": "Max size of packet in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Pkt Len Max",
+      "Bwd Packet Length Max"
+    ],
+    "match_confidences": {
+      "Bwd Pkt Len Max": 1.0,
+      "Bwd Packet Length Max": 1.0
+    }
+  },
+  "bwd_pkt_len_min": {
+    "description": "Min size of packet in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Packet Length Min",
+      "Bwd Pkt Len Min"
+    ],
+    "match_confidences": {
+      "Bwd Packet Length Min": 1.0,
+      "Bwd Pkt Len Min": 1.0
+    }
+  },
+  "bwd_pkt_len_mean": {
+    "description": "Mean size of packet in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Packet Length Mean",
+      "Bwd Pkt Len Mean"
+    ],
+    "match_confidences": {
+      "Bwd Packet Length Mean": 1.0,
+      "Bwd Pkt Len Mean": 1.0
+    }
+  },
+  "bwd_pkt_len_std": {
+    "description": "Std dev of packet size in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Packet Length Std",
+      "Bwd Pkt Len Std"
+    ],
+    "match_confidences": {
+      "Bwd Packet Length Std": 1.0,
+      "Bwd Pkt Len Std": 1.0
+    }
+  },
+  "flow_bytes_per_s": {
+    "description": "Flow bytes per second",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow Bytes/s",
+      "Flow Byts/s"
+    ],
+    "match_confidences": {
+      "Flow Bytes/s": 1.0,
+      "Flow Byts/s": 1.0
+    },
+    "unit": "bytes_per_second"
+  },
+  "flow_pkts_per_s": {
+    "description": "Flow packets per second",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow Pkts/s",
+      "Flow Packets/s"
+    ],
+    "match_confidences": {
+      "Flow Pkts/s": 1.0,
+      "Flow Packets/s": 1.0
+    },
+    "unit": "packets_per_second"
+  },
+  "flow_iat_mean": {
+    "description": "Mean inter-arrival time of flow packets",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow IAT Mean"
+    ],
+    "match_confidences": {
+      "Flow IAT Mean": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "flow_iat_std": {
+    "description": "Std dev of inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow IAT Std"
+    ],
+    "match_confidences": {
+      "Flow IAT Std": 1.0
+    }
+  },
+  "flow_iat_max": {
+    "description": "Max inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow IAT Max"
+    ],
+    "match_confidences": {
+      "Flow IAT Max": 1.0
+    }
+  },
+  "flow_iat_min": {
+    "description": "Min inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Flow IAT Min"
+    ],
+    "match_confidences": {
+      "Flow IAT Min": 1.0
+    }
+  },
+  "fwd_iat_total": {
+    "description": "Total forward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd IAT Tot",
+      "Fwd IAT Total"
+    ],
+    "match_confidences": {
+      "Fwd IAT Tot": 1.0,
+      "Fwd IAT Total": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "fwd_iat_mean": {
+    "description": "Mean forward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd IAT Mean"
+    ],
+    "match_confidences": {
+      "Fwd IAT Mean": 1.0
+    }
+  },
+  "fwd_iat_std": {
+    "description": "Std dev forward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd IAT Std"
+    ],
+    "match_confidences": {
+      "Fwd IAT Std": 1.0
+    }
+  },
+  "fwd_iat_max": {
+    "description": "Max forward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd IAT Max"
+    ],
+    "match_confidences": {
+      "Fwd IAT Max": 1.0
+    }
+  },
+  "fwd_iat_min": {
+    "description": "Min forward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd IAT Min"
+    ],
+    "match_confidences": {
+      "Fwd IAT Min": 1.0
+    }
+  },
+  "bwd_iat_total": {
+    "description": "Total backward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd IAT Tot",
+      "Bwd IAT Total"
+    ],
+    "match_confidences": {
+      "Bwd IAT Tot": 1.0,
+      "Bwd IAT Total": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "bwd_iat_mean": {
+    "description": "Mean backward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd IAT Mean"
+    ],
+    "match_confidences": {
+      "Bwd IAT Mean": 1.0
+    }
+  },
+  "bwd_iat_std": {
+    "description": "Std dev backward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd IAT Std"
+    ],
+    "match_confidences": {
+      "Bwd IAT Std": 1.0
+    }
+  },
+  "bwd_iat_max": {
+    "description": "Max backward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd IAT Max"
+    ],
+    "match_confidences": {
+      "Bwd IAT Max": 1.0
+    }
+  },
+  "bwd_iat_min": {
+    "description": "Min backward inter-arrival time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd IAT Min"
+    ],
+    "match_confidences": {
+      "Bwd IAT Min": 1.0
+    }
+  },
+  "fwd_psh_flags": {
+    "description": "Number of PSH flags in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd PSH Flags"
+    ],
+    "match_confidences": {
+      "Fwd PSH Flags": 1.0
+    }
+  },
+  "bwd_psh_flags": {
+    "description": "Number of PSH flags in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd PSH Flags"
+    ],
+    "match_confidences": {
+      "Bwd PSH Flags": 1.0
+    }
+  },
+  "fwd_urg_flags": {
+    "description": "Number of URG flags in forward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd URG Flags"
+    ],
+    "match_confidences": {
+      "Fwd URG Flags": 1.0
+    }
+  },
+  "bwd_urg_flags": {
+    "description": "Number of URG flags in backward direction",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd URG Flags"
+    ],
+    "match_confidences": {
+      "Bwd URG Flags": 1.0
+    }
+  },
+  "fin_flag_cnt": {
+    "description": "FIN flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "FIN Flag Count",
+      "FIN Flag Cnt"
+    ],
+    "match_confidences": {
+      "FIN Flag Count": 1.0,
+      "FIN Flag Cnt": 1.0
+    }
+  },
+  "syn_flag_cnt": {
+    "description": "SYN flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "SYN Flag Count",
+      "SYN Flag Cnt"
+    ],
+    "match_confidences": {
+      "SYN Flag Count": 1.0,
+      "SYN Flag Cnt": 1.0
+    }
+  },
+  "rst_flag_cnt": {
+    "description": "RST flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "RST Flag Cnt",
+      "RST Flag Count"
+    ],
+    "match_confidences": {
+      "RST Flag Cnt": 1.0,
+      "RST Flag Count": 1.0
+    }
+  },
+  "psh_flag_cnt": {
+    "description": "PSH flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "PSH Flag Count",
+      "PSH Flag Cnt"
+    ],
+    "match_confidences": {
+      "PSH Flag Count": 1.0,
+      "PSH Flag Cnt": 1.0
+    }
+  },
+  "ack_flag_cnt": {
+    "description": "ACK flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "ACK Flag Count",
+      "ACK Flag Cnt"
+    ],
+    "match_confidences": {
+      "ACK Flag Count": 1.0,
+      "ACK Flag Cnt": 1.0
+    }
+  },
+  "urg_flag_cnt": {
+    "description": "URG flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "URG Flag Count",
+      "URG Flag Cnt"
+    ],
+    "match_confidences": {
+      "URG Flag Count": 1.0,
+      "URG Flag Cnt": 1.0
+    }
+  },
+  "cwe_flag_cnt": {
+    "description": "CWE flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "CWE Flag Count"
+    ],
+    "match_confidences": {
+      "CWE Flag Count": 1.0
+    }
+  },
+  "ece_flag_cnt": {
+    "description": "ECE flag count",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "ECE Flag Cnt",
+      "ECE Flag Count"
+    ],
+    "match_confidences": {
+      "ECE Flag Cnt": 1.0,
+      "ECE Flag Count": 1.0
+    }
+  },
+  "fwd_header_len": {
+    "description": "Forward header length in bytes",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Header Len",
+      "Fwd Header Length",
+      "Fwd Header Length.1"
+    ],
+    "match_confidences": {
+      "Fwd Header Len": 1.0,
+      "Fwd Header Length": 1.0,
+      "Fwd Header Length.1": 1.0
+    }
+  },
+  "bwd_header_len": {
+    "description": "Backward header length in bytes",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Header Len",
+      "Bwd Header Length"
+    ],
+    "match_confidences": {
+      "Bwd Header Len": 1.0,
+      "Bwd Header Length": 1.0
+    }
+  },
+  "fwd_pkts_per_s": {
+    "description": "Forward packets per second",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Packets/s",
+      "Fwd Pkts/s",
+      "Fwd Pkts/b Avg"
+    ],
+    "match_confidences": {
+      "Fwd Packets/s": 1.0,
+      "Fwd Pkts/s": 1.0,
+      "Fwd Pkts/b Avg": 0.75
+    },
+    "unit": "packets_per_second"
+  },
+  "bwd_pkts_per_s": {
+    "description": "Backward packets per second",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Pkts/s",
+      "Bwd Packets/s",
+      "Bwd Pkts/b Avg"
+    ],
+    "match_confidences": {
+      "Bwd Pkts/s": 1.0,
+      "Bwd Packets/s": 1.0,
+      "Bwd Pkts/b Avg": 0.75
+    },
+    "unit": "packets_per_second"
+  },
+  "pkt_len_min": {
+    "description": "Minimum packet length",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Min Packet Length",
+      "Pkt Len Min"
+    ],
+    "match_confidences": {
+      "Min Packet Length": 1.0,
+      "Pkt Len Min": 1.0
+    }
+  },
+  "pkt_len_max": {
+    "description": "Maximum packet length",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Pkt Len Max",
+      "Max Packet Length"
+    ],
+    "match_confidences": {
+      "Pkt Len Max": 1.0,
+      "Max Packet Length": 1.0
+    }
+  },
+  "pkt_len_mean": {
+    "description": "Mean packet length",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Pkt Len Mean",
+      "Packet Length Mean"
+    ],
+    "match_confidences": {
+      "Pkt Len Mean": 1.0,
+      "Packet Length Mean": 1.0
+    }
+  },
+  "pkt_len_std": {
+    "description": "Std dev of packet length",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Pkt Len Std",
+      "Packet Length Std"
+    ],
+    "match_confidences": {
+      "Pkt Len Std": 1.0,
+      "Packet Length Std": 1.0
+    }
+  },
+  "pkt_len_var": {
+    "description": "Variance of packet length",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Packet Length Variance",
+      "Pkt Len Var"
+    ],
+    "match_confidences": {
+      "Packet Length Variance": 1.0,
+      "Pkt Len Var": 1.0
+    }
+  },
+  "down_up_ratio": {
+    "description": "Download/Upload ratio",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Down/Up Ratio"
+    ],
+    "match_confidences": {
+      "Down/Up Ratio": 1.0
+    }
+  },
+  "avg_pkt_size": {
+    "description": "Average packet size",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Average Packet Size",
+      "Pkt Size Avg"
+    ],
+    "match_confidences": {
+      "Average Packet Size": 1.0,
+      "Pkt Size Avg": 1.0
+    }
+  },
+  "avg_fwd_seg_size": {
+    "description": "Average forward segment size",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Fwd Seg Size Avg",
+      "Avg Fwd Segment Size"
+    ],
+    "match_confidences": {
+      "Fwd Seg Size Avg": 1.0,
+      "Avg Fwd Segment Size": 1.0
+    }
+  },
+  "avg_bwd_seg_size": {
+    "description": "Average backward segment size",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Bwd Seg Size Avg",
+      "Avg Bwd Segment Size"
+    ],
+    "match_confidences": {
+      "Bwd Seg Size Avg": 1.0,
+      "Avg Bwd Segment Size": 1.0
+    }
+  },
+  "subflow_fwd_pkts": {
+    "description": "Average packets in forward subflow",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Subflow Fwd Packets",
+      "Subflow Fwd Pkts"
+    ],
+    "match_confidences": {
+      "Subflow Fwd Packets": 1.0,
+      "Subflow Fwd Pkts": 1.0
+    }
+  },
+  "subflow_fwd_bytes": {
+    "description": "Average bytes in forward subflow",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Subflow Fwd Byts",
+      "Subflow Fwd Bytes"
+    ],
+    "match_confidences": {
+      "Subflow Fwd Byts": 1.0,
+      "Subflow Fwd Bytes": 1.0
+    }
+  },
+  "subflow_bwd_pkts": {
+    "description": "Average packets in backward subflow",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Subflow Bwd Packets",
+      "Subflow Bwd Pkts"
+    ],
+    "match_confidences": {
+      "Subflow Bwd Packets": 1.0,
+      "Subflow Bwd Pkts": 1.0
+    }
+  },
+  "subflow_bwd_bytes": {
+    "description": "Average bytes in backward subflow",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Subflow Bwd Bytes",
+      "Subflow Bwd Byts"
+    ],
+    "match_confidences": {
+      "Subflow Bwd Bytes": 1.0,
+      "Subflow Bwd Byts": 1.0
+    }
+  },
+  "init_fwd_win_bytes": {
+    "description": "Initial forward window bytes",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Init Fwd Win Byts",
+      "Init_Win_bytes_forward"
+    ],
+    "match_confidences": {
+      "Init Fwd Win Byts": 1.0,
+      "Init_Win_bytes_forward": 1.0
+    }
+  },
+  "init_bwd_win_bytes": {
+    "description": "Initial backward window bytes",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Init Bwd Win Byts",
+      "Init_Win_bytes_backward"
+    ],
+    "match_confidences": {
+      "Init Bwd Win Byts": 1.0,
+      "Init_Win_bytes_backward": 1.0
+    }
+  },
+  "fwd_act_data_pkts": {
+    "description": "Forward packets with payload (>1 byte)",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "act_data_pkt_fwd",
+      "Fwd Act Data Pkts"
+    ],
+    "match_confidences": {
+      "act_data_pkt_fwd": 1.0,
+      "Fwd Act Data Pkts": 1.0
+    }
+  },
+  "fwd_seg_size_min": {
+    "description": "Minimum forward segment size",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "min_seg_size_forward",
+      "Fwd Seg Size Min"
+    ],
+    "match_confidences": {
+      "min_seg_size_forward": 1.0,
+      "Fwd Seg Size Min": 1.0
+    }
+  },
+  "active_mean": {
+    "description": "Mean active time before idle",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Active Mean"
+    ],
+    "match_confidences": {
+      "Active Mean": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "active_std": {
+    "description": "Std dev of active time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Active Std"
+    ],
+    "match_confidences": {
+      "Active Std": 1.0
+    }
+  },
+  "active_max": {
+    "description": "Max active time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Active Max"
+    ],
+    "match_confidences": {
+      "Active Max": 1.0
+    }
+  },
+  "active_min": {
+    "description": "Min active time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Active Min"
+    ],
+    "match_confidences": {
+      "Active Min": 1.0
+    }
+  },
+  "idle_mean": {
+    "description": "Mean idle time before active",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Idle Mean"
+    ],
+    "match_confidences": {
+      "Idle Mean": 1.0
+    },
+    "unit": "microseconds"
+  },
+  "idle_std": {
+    "description": "Std dev of idle time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Idle Std"
+    ],
+    "match_confidences": {
+      "Idle Std": 1.0
+    }
+  },
+  "idle_max": {
+    "description": "Max idle time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Idle Max"
+    ],
+    "match_confidences": {
+      "Idle Max": 1.0
+    }
+  },
+  "idle_min": {
+    "description": "Min idle time",
+    "dtype": "numeric",
+    "action": "use_as_is",
+    "original_names": [
+      "Idle Min"
+    ],
+    "match_confidences": {
+      "Idle Min": 1.0
+    }
+  }
+}

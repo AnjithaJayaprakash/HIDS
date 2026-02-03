@@ -1,0 +1,94 @@
+{% extends "base_modern.html" %}
+
+{% block title %}Profile - HIDS Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="fas fa-user me-2" style="color: var(--accent-primary);"></i> User Profile</h1>
+        <p class="page-subtitle">Manage your account settings</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-id-card"></i> Account Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div style="width: 80px; height: 80px; background: var(--accent-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 600; color: white;">
+                            {{ user.username[0].upper() }}
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; color: var(--text-primary);">{{ user.username }}</h4>
+                            <span class="badge {{ 'badge-danger' if user.role == 'admin' else 'badge-info' }}" style="margin-top: 8px;">
+                                {{ user.role | capitalize }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="padding: 12px 0; color: var(--text-muted); width: 40%;">Username</td>
+                        <td style="padding: 12px 0; color: var(--text-primary);">{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 0; color: var(--text-muted); border-top: 1px solid var(--border-color);">Email</td>
+                        <td style="padding: 12px 0; color: var(--text-primary); border-top: 1px solid var(--border-color);">{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 0; color: var(--text-muted); border-top: 1px solid var(--border-color);">Role</td>
+                        <td style="padding: 12px 0; color: var(--text-primary); border-top: 1px solid var(--border-color);">{{ user.role | capitalize }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 0; color: var(--text-muted); border-top: 1px solid var(--border-color);">User ID</td>
+                        <td style="padding: 12px 0; color: var(--text-primary); border-top: 1px solid var(--border-color);">{{ user.id }}</td>
+                    </tr>
+                </table>
+                
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-color);">
+                    <a href="/auth/logout" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div style="text-align: center; padding: 32px; color: var(--text-muted);">
+                    <i class="fas fa-clock fa-3x" style="opacity: 0.3; margin-bottom: 16px;"></i>
+                    <p>Activity tracking coming soon</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 16px;">
+            <div class="card-header">
+                <h5><i class="fas fa-key"></i> Security</h5>
+            </div>
+            <div class="card-body">
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                    Manage your account security settings
+                </p>
+                <button class="btn btn-secondary" disabled>
+                    <i class="fas fa-lock me-2"></i>Change Password
+                </button>
+                <small style="display: block; margin-top: 8px; color: var(--text-muted);">
+                    Password change feature coming soon
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

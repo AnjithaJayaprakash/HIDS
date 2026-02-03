@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Client IDS History</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Client IDS History</div>
+    <nav class="nav">
+      <a href="/">Live</a>
+      <a href="/alerts">Alerts</a>
+      <a href="/history">History</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="row">
+        <div class="card-title">Local Event History (SQLite)</div>
+        <div class="row">
+          <select id="status">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="sent">Sent</option>
+          </select>
+          <button id="refresh">Refresh</button>
+        </div>
+      </div>
+      <div class="muted" id="hist-status">Loading…</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Time</th><th>Status</th><th>Flow</th><th>Classification</th>
+          </tr>
+        </thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    function fmtTs(ts) {
+      if (!ts) return '—';
+      try { return new Date(ts * 1000).toLocaleTimeString(); } catch { return String(ts); }
+    }
+
+    async function loadHistory() {
+      const status = document.getElementById('status').value;
+      const qs = new URLSearchParams();
+      if (status) qs.set('status', status);
+      qs.set('limit', '200');
+      const el = document.getElementById('hist-status');
+      el.textContent = 'Loading…';
+      try {
+        const r = await fetch('/api/local/events?' + qs.toString());
+        const j = await r.json();
+        const body = document.getElementById('hist-body');
+        body.innerHTML = '';
+        (j.events || []).forEach(e => {
+          const flow = (e.payload && e.payload.flow) || {};
+          const det = (e.payload && e.payload.detection) || {};
+
+          const dstLabel = flow.dst_domain || flow.dst_ip || '—';
+          const dstPort = flow.dst_port || '';
+
+          let cls = '—';
+          if (e.event_type === 'confirmed_attack') {
+            cls = det.attack_type_raw || det.attack_type || 'ATTACK';
+          } else if (e.event_type === 'needs_review') {
+            // "needs_review" is unusual behavior (AE) that is not a confirmed attack.
+            cls = det.verdict ? String(det.verdict) : 'Unusual (not confirmed)';
+          } else {
+            cls = det.attack_type_raw || det.attack_type || det.verdict || '—';
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${e.id}</td>
+            <td>${e.event_type}</td>
+            <td>${fmtTs(e.timestamp)}</td>
+            <td>${e.status}</td>
+            <td>${flow.src_ip || '—'} → ${dstLabel}:${dstPort}</td>
+            <td>${cls}</td>
+          `;
+          body.appendChild(tr);
+        });
+        el.textContent = `Loaded ${j.count || 0} event(s).`;
+      } catch (err) {
+        el.textContent = 'Error loading history: ' + err;
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', loadHistory);
+    document.getElementById('status').addEventListener('change', loadHistory);
+    loadHistory();
+  </script>
+</body>
+</html>

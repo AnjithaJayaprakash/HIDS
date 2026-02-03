@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HIDS Admin Dashboard{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <!-- Modern Dark Theme CSS -->
+    <link href="{{ url_for('static', filename='css/modern-dark.css') }}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <a href="/">
+                <div class="brand-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <span>HIDS Admin</span>
+            </a>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a class="nav-link {% if request.path == '/dashboard' or request.path == '/' %}active{% endif %}" href="/dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if '/alerts' in request.path %}active{% endif %}" href="/alerts/">
+                    <i class="fas fa-bell"></i>
+                    <span>Alerts</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if '/admin/events' in request.path %}active{% endif %}" href="/admin/events">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Review Events</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if '/analytics' in request.path %}active{% endif %}" href="/analytics/">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if '/csv' in request.path %}active{% endif %}" href="/csv/">
+                    <i class="fas fa-file-csv"></i>
+                    <span>CSV Analysis</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if '/config' in request.path %}active{% endif %}" href="/config/">
+                    <i class="fas fa-cog"></i>
+                    <span>Configuration</span>
+                </a>
+            </div>
+            
+            <div style="margin-top: 24px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.1);">
+                <small style="color: var(--text-muted); padding-left: 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">System</small>
+            </div>
+            
+            <div class="nav-item">
+                <a class="nav-link" href="/status">
+                    <i class="fas fa-server"></i>
+                    <span>System Status</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    {% if session.get('username') %}
+                        {{ session.get('username', 'A')[0].upper() }}
+                    {% else %}
+                        A
+                    {% endif %}
+                </div>
+                <div class="user-details">
+                    <div class="user-name">{{ session.get('username', 'Admin User') }}</div>
+                    <div class="user-role">{{ session.get('role', 'Administrator') }}</div>
+                </div>
+                <a href="/auth/logout" title="Logout" style="color: var(--text-muted);">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="btn btn-secondary d-lg-none position-fixed" style="top: 16px; left: 16px; z-index: 1001;" onclick="document.getElementById('sidebar').classList.toggle('show')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Alert Container for Notifications -->
+    <div class="alert-container position-fixed top-0 end-0 p-3" style="z-index: 2000;"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> 
+            <strong>Error:</strong> {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+        
+        <!-- Footer -->
+        <footer class="footer mt-auto">
+            <div class="d-flex justify-content-between align-items-center">
+                <small>Explainable Host Intrusion Detection System v2.0</small>
+                <small>
+                    <span class="live-indicator">Live</span>
+                    <span class="ms-3">Last updated: <span id="last-update">--:--:--</span></span>
+                </small>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        // Update timestamp
+        setInterval(function() {
+            const elem = document.getElementById('last-update');
+            if (elem) {
+                elem.textContent = new Date().toLocaleTimeString();
+            }
+        }, 1000);
+        
+        // Mobile sidebar close on link click
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    document.getElementById('sidebar').classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

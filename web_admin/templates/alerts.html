@@ -1,0 +1,164 @@
+{% extends "base_modern.html" %}
+
+{% block title %}Alerts - HIDS Admin{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1"><i class="fas fa-bell me-2"></i>Alerts</h1>
+        <p class="text-muted mb-0">View and manage security alerts</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-primary rounded-pill">{{ total_alerts }} Total</span>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="card mb-4" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);">
+    <div class="card-body py-3">
+        <i class="fas fa-info-circle me-2" style="color: var(--accent-primary);"></i>
+        <span>Alerts appear only when behavior matches known attack patterns. 
+        Unusual-but-not-confirmed behavior appears on the dashboard under <strong>Needs Review</strong>.</span>
+    </div>
+</div>
+
+<!-- Alerts List -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-list me-2"></i>Alert History</span>
+        <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh
+        </button>
+    </div>
+    <div class="card-body">
+        {% if alerts %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Severity</th>
+                        <th>Description</th>
+                        <th>Destination</th>
+                        <th>Time</th>
+                        <th style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in alerts %}
+                        {% set det = alert.get('detection', {}) %}
+                        {% set exp = alert.get('explanation', {}) %}
+                        {% set level = det.get('taxonomy_level', 'Confirmed Attack') %}
+                        {% set flow = alert.get('flow', {}) %}
+                        {% set dst = flow.get('dst_domain') or flow.get('dst_ip') or 'unknown' %}
+                        {% set topf = (exp or {}).get('top_features', []) %}
+                        <tr>
+                            <td>
+                                {% if level in ['Critical Attack', 'Confirmed Attack'] %}
+                                    <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>High</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-exclamation me-1"></i>Medium</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ det.get('attack_type_raw', det.get('attack_type', 'Potential Attack')) }}</strong>
+                                {% if topf %}
+                                    <br><small class="text-muted">Key factor: {{ topf[0].get('name', 'Unusual behavior') }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <code style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">{{ dst }}</code>
+                                {% if flow.get('dst_port') %}<small class="text-muted">:{{ flow.get('dst_port') }}</small>{% endif %}
+                            </td>
+                            <td>
+                                <small>{{ alert.get('timestamp', '')[:19] }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/alerts/{{ alert['id'] }}" class="btn btn-outline-primary" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button class="btn btn-outline-success mark-safe" data-alert-id="{{ alert['id'] }}" title="Mark Safe">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger dismiss-btn" data-alert-id="{{ alert['id'] }}" title="Dismiss">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <small class="text-muted">
+                Showing {{ (page-1)*20 + 1 }} to {{ [page*20, total_alerts]|min }} of {{ total_alerts }} alerts
+            </small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page > 1 %}
+                        <li class="page-item"><a class="page-link" href="/alerts?page=1"><i class="fas fa-angle-double-left"></i></a></li>
+                        <li class="page-item"><a class="page-link" href="/alerts?page={{ page - 1 }}"><i class="fas fa-angle-left"></i></a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-double-left"></i></span></li>
+                        <li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-left"></i></span></li>
+                    {% endif %}
+                    
+                    <li class="page-item active"><span class="page-link">{{ page }}</span></li>
+                    
+                    {% if has_next %}
+                        <li class="page-item"><a class="page-link" href="/alerts?page={{ page + 1 }}"><i class="fas fa-angle-right"></i></a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link"><i class="fas fa-angle-right"></i></span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-4x mb-3" style="color: var(--success-color); opacity: 0.5;"></i>
+            <h5 class="text-muted">No Alerts</h5>
+            <p class="text-muted mb-0">No security alerts have been triggered. Your system is operating normally.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Dismiss button
+    document.querySelectorAll('.dismiss-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const alertId = this.getAttribute('data-alert-id');
+            if (confirm('Dismiss this alert?')) {
+                fetch(`/alerts/${alertId}/dismiss`, { method: 'POST' })
+                    .then(() => location.reload())
+                    .catch(err => alert('Error: ' + err));
+            }
+        });
+    });
+
+    // Mark as Safe
+    document.querySelectorAll('.mark-safe').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const alertId = this.getAttribute('data-alert-id');
+            if (!alertId) return;
+            try {
+                const form = new FormData();
+                form.append('label', 'FP');
+                form.append('comment', 'Marked safe from alerts list');
+                await fetch(`/alerts/${alertId}/feedback`, { method: 'POST', body: form });
+                location.reload();
+            } catch (err) {
+                alert('Could not submit feedback.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
